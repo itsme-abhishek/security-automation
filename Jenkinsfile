@@ -22,7 +22,8 @@ pipeline {
                   zap-baseline.py \
                   -t $TARGET_URL \
                   -J zap-report.json \
-                  -r zap-report.html
+                  -r zap-report.html \
+                  -I
                 '''
             }
         }
