@@ -30,7 +30,7 @@ pipeline {
 
         stage('Archive ZAP Report') {
             steps {
-                archiveArtifacts artifacts: 'zap-report.html', fingerprint: true
+                archiveArtifacts artifacts: '/home/mcg/reports/zap-report.html', fingerprint: true
             }
         }
     }
