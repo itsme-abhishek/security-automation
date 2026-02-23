@@ -17,6 +17,7 @@ pipeline {
             steps {
                 sh '''
                 docker run --rm \
+                  -u 105 \
                   -v "$WORKSPACE:/zap/wrk/:rw" \
                   ghcr.io/zaproxy/zaproxy:stable \
                   zap-baseline.py \
@@ -30,7 +31,7 @@ pipeline {
 
         stage('Archive ZAP Report') {
             steps {
-                archiveArtifacts artifacts: '/home/mcg/reports/zap-report.html', allowEmptyArchive: false
+                archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: false
             }
         }
     }
