@@ -20,7 +20,7 @@ pipeline {
                   -u 0 \
                   -v "$WORKSPACE:/zap/wrk/:rw" \
                   ghcr.io/zaproxy/zaproxy:stable \
-                  zap-baseline.py \
+                   zap-full-scan.py \
                   -t $TARGET_URL \
                   -J zap-report.json \
                   -r zap-report.html \
