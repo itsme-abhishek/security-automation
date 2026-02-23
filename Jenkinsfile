@@ -22,7 +22,7 @@ pipeline {
                   zap-baseline.py \
                   -t $TARGET_URL \
                   -J zap-report.json \
-                  -r zap-report.html \
+                  -r /zap/wrk/zap-report.html \
                   -I
                 '''
             }
@@ -30,7 +30,7 @@ pipeline {
 
         stage('Archive ZAP Report') {
             steps {
-                archiveArtifacts artifacts: 'zap-report.*', fingerprint: true
+                archiveArtifacts artifacts: 'zap-report.html', fingerprint: true
             }
         }
     }
