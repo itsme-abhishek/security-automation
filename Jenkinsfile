@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        TARGET_URL = "https://dolly.valentine.ind.in/"
+        TARGET_URL = "http://wangehacker.cn/DVWA/login.php"
     }
 
     stages {
