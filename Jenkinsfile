@@ -17,7 +17,7 @@ pipeline {
             steps {
                 sh '''
                 docker run --rm \
-                  -u 105 \
+                  -u 0 \
                   -v "$WORKSPACE:/zap/wrk/:rw" \
                   ghcr.io/zaproxy/zaproxy:stable \
                   zap-baseline.py \
