@@ -17,7 +17,7 @@ pipeline {
             steps {
                 sh '''
                 docker run --rm \
-                  -v "/home/mcg/reports:/zap/wrk/:rw" \
+                  -v "$WORKSPACE:/zap/wrk/:rw" \
                   ghcr.io/zaproxy/zaproxy:stable \
                   zap-baseline.py \
                   -t $TARGET_URL \
@@ -30,7 +30,7 @@ pipeline {
 
         stage('Archive ZAP Report') {
             steps {
-                archiveArtifacts artifacts: '/home/mcg/reports/zap-report.html', fingerprint: true
+                archiveArtifacts artifacts: '/home/mcg/reports/zap-report.html', allowEmptyArchive: false
             }
         }
     }
