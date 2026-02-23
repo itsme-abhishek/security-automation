@@ -1,0 +1,36 @@
+pipeline {
+    agent any
+
+    environment {
+        TARGET_URL = "https://dolly.valentine.ind.in/"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Run OWASP ZAP Baseline Scan') {
+            steps {
+                sh '''
+                docker run --rm \
+                  -v "/home/mcg/reports:/zap/wrk/:rw" \
+                  ghcr.io/zaproxy/zaproxy:stable \
+                  zap-baseline.py \
+                  -t $TARGET_URL \
+                  -J zap-report.json \
+                  -r zap-report.html
+                '''
+            }
+        }
+
+        stage('Archive ZAP Report') {
+            steps {
+                archiveArtifacts artifacts: 'zap-report.*', fingerprint: true
+            }
+        }
+    }
+}
