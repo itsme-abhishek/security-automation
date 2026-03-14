@@ -53,7 +53,7 @@ pipeline {
                     steps {
                         catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
                             sh """
-                                docker run --rm \
+                                docker run -u 0 --rm \
                                 -v ${env.REPORT_DIR}:/output \
                                 drwetter/testssl.sh \
                                 --severity HIGH \
