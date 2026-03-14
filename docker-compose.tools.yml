@@ -1,0 +1,40 @@
+# docker-compose.tools.yml
+# Spins up security tool containers needed by the Jenkins pipeline.
+# Usage: docker-compose -f docker-compose.tools.yml pull
+# (Jenkins pipeline uses docker run directly; this file is for reference / local pre-pull)
+
+version: '3.8'
+
+services:
+
+  # ATHN-01 – TLS strength audit
+  testssl:
+    image: drwetter/testssl.sh:latest
+    entrypoint: ["sh", "-c", "echo testssl ready"]
+    volumes:
+      - ./reports:/output
+
+  # ATHN-02, ATHN-03 – Default creds / lockout probe
+  hydra:
+    image: vanhauser/hydra:latest
+    entrypoint: ["sh", "-c", "echo hydra ready"]
+    volumes:
+      - ./reports:/output
+
+  # ATHN-04 – SQL injection login bypass
+  sqlmap:
+    image: paoloo/sqlmap:latest
+    entrypoint: ["sh", "-c", "echo sqlmap ready"]
+    volumes:
+      - ./reports:/output
+
+  # ATHN-01,03,06,08 – Web server / header misconfigs
+  nikto:
+    image: frapsoft/nikto:latest
+    entrypoint: ["sh", "-c", "echo nikto ready"]
+    volumes:
+      - ./reports:/output
+
+networks:
+  default:
+    driver: bridge
