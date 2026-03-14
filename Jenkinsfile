@@ -51,8 +51,6 @@ pipeline {
                     # Install Python (should already be present)
                     python3 --version || (apt-get install -y python3 && python3 --version)
 
-                    # Verify Docker is available for containerised tools
-                    docker version --format "Docker {{.Server.Version}}" || echo "WARNING: Docker not available – tool stages may fail"
                 '''
                 // Copy our custom tester script into the workspace
                 writeFile file: "${SCRIPTS_DIR}/wstg_auth_tester.py",
