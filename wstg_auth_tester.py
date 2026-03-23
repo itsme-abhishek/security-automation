@@ -404,13 +404,14 @@ def test_athn_04(target, login_path="/login", protected_path="/dashboard",
 # 4.4.5  WSTG-ATHN-05 – Vulnerable Remember Password
 # ══════════════════════════════════════════════════════════════════════════════
 def test_athn_05(target, login_path="/login", user_field="username",
-                 pass_field="password", remember_field="remember"):
+                 pass_field="password", remember_field="remember",
+                 test_user="testuser", test_pass="testpass"):
     hdr("WSTG-ATHN-05 · Vulnerable Remember Password")
     base = target.rstrip("/")
     url  = base + login_path
 
     status, hdrs_, body, _ = fetch(url, method="POST",
-        data={user_field:"testuser", pass_field:"testpass", remember_field:"1"})
+        data={user_field: test_user, pass_field: test_pass, remember_field: "1"})
     hl = get_headers_lc(hdrs_)
     cookie_hdr = hdrs_.get("Set-Cookie","") or hl.get("set-cookie","")
 
@@ -420,11 +421,11 @@ def test_athn_05(target, login_path="/login", user_field="username",
         for cv in cookie_vals:
             try:
                 decoded = base64.b64decode(cv).decode("utf-8","replace")
-                if "testuser" in decoded or "testpass" in decoded:
+                if test_user in decoded or test_pass in decoded:
                     fail(f"Cookie contains base64-encoded credentials: {decoded[:80]}")
                     record("WSTG-ATHN-05","Remember-Me Cookie","FAIL",
                            f"Credentials found in cookie (base64): {decoded[:80]}",
-                           "Store only a secure, random, server-side token in the remember-me cookie.")
+                           f"Store only a secure, random, server-side token in the remember-me cookie. Do not encode credentials in cookies for {target}.")
                     return
             except:
                 pass
@@ -579,13 +580,13 @@ def test_athn_08(target, forgot_path="/forgot-password"):
 # ══════════════════════════════════════════════════════════════════════════════
 # 4.4.9  WSTG-ATHN-09 – Weak Password Change/Reset
 # ══════════════════════════════════════════════════════════════════════════════
-def test_athn_09(target, reset_path="/reset-password", change_path="/change-password"):
+def test_athn_09(target, reset_path="/reset-password", change_path="/change-password", test_email="test@example.com"):
     hdr("WSTG-ATHN-09 · Weak Password Change / Reset")
     base = target.rstrip("/")
 
     for attempt in range(2):
         status, hdrs_, body, _ = fetch(base + reset_path, method="POST",
-                                       data={"email": "test@example.com"})
+                                       data={"email": test_email})
         tokens = re.findall(r'token[=:]([A-Za-z0-9+/=]{8,})', body)
         if tokens:
             warn(f"Reset token exposed in response body: {tokens[0][:40]}")
@@ -719,6 +720,8 @@ def main():
     parser.add_argument("--user-field", default="username",        help="Username field name")
     parser.add_argument("--pass-field", default="password",        help="Password field name")
     parser.add_argument("--test-user",  default="admin",           help="Username for lockout test")
+    parser.add_argument("--test-pass",  default="testpass",        help="Password used in remember-me / cookie tests (default: testpass)")
+    parser.add_argument("--test-email", default="test@example.com", help="Email used in password-reset probe (default: test@example.com)")
     parser.add_argument("--attempts",   default=10, type=int,      help="Lockout test attempts")
     parser.add_argument("--delay",      default=0.3, type=float,   help="Seconds between credential attempts (default 0.3)")
     parser.add_argument("--report",     default="wstg_auth_report.html", help="Output report file")
@@ -740,11 +743,11 @@ def main():
     if "02" in enabled: test_athn_02(T, args.login, args.user_field, args.pass_field, args.delay)
     if "03" in enabled: test_athn_03(T, args.login, args.user_field, args.pass_field, args.test_user, args.attempts)
     if "04" in enabled: test_athn_04(T, args.login, args.dashboard, args.user_field, args.pass_field)
-    if "05" in enabled: test_athn_05(T, args.login, args.user_field, args.pass_field)
+    if "05" in enabled: test_athn_05(T, args.login, args.user_field, args.pass_field, test_user=args.test_user, test_pass=args.test_pass)
     if "06" in enabled: test_athn_06(T)
     if "07" in enabled: test_athn_07(T, args.register, args.user_field, args.pass_field)
     if "08" in enabled: test_athn_08(T, args.forgot)
-    if "09" in enabled: test_athn_09(T, args.reset, args.change)
+    if "09" in enabled: test_athn_09(T, args.reset, args.change, test_email=args.test_email)
     if "10" in enabled: test_athn_10(T)
 
     generate_report(T, args.report)

@@ -1,0 +1,94 @@
+pipeline {
+    agent any
+
+    environment {
+        TARGET_URL = "http://testphp.vulnweb.com/login.php"
+        HOST = "testphp.vulnweb.com"
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+
+         stage('Prepare Wordlists') {
+            steps {
+                sh '''
+                echo "admin" > users.txt
+                echo "test" >> users.txt
+                echo "user" >> users.txt
+
+                echo "123456" > passwords.txt
+                echo "password" >> passwords.txt
+                echo "admin123" >> passwords.txt
+                '''
+            }
+        }
+
+
+        stage('Login Fuzzing') {
+            steps {
+                sh '''
+                docker run --rm \
+                -v $WORKSPACE:/data \
+                parrotsec/ffuf:latest \
+                -w /data/users.txt:USER \
+                -w /data/passwords.txt:PASS \
+                -u $TARGET_URL \
+                -X POST \
+                -d "uname=USER&pass=PASS" \
+                -mc all \
+                -o /data/ffuf_output.json \
+                -of json
+                '''
+            }
+        }
+
+        /* stage('Bruteforce Detection') {
+            steps {
+                sh '''
+                docker run --rm \
+                -v $WORKSPACE:/data \
+                alpine sh -c "
+                apk add hydra &&
+                hydra -L /data/users.txt \
+                -P /data/passwords.txt \
+                $HOST \
+                http-post-form \
+                '/login.php:uname=^USER^&pass=^PASS^:Invalid'
+                "
+                '''
+            }
+        } */
+
+
+    
+        
+         stage('Run OWASP ZAP Baseline Scan') {
+            steps {
+                sh '''
+                docker run --rm \
+                  -u 0 \
+                  -v "$WORKSPACE:/zap/wrk/:rw" \
+                  ghcr.io/zaproxy/zaproxy:stable \
+                  zap-full-scan.py \
+                  -t $TARGET_URL \
+                  -J zap-report-full.json \
+                  -r zap-report-full.html \
+                  -I
+
+                '''
+            }
+        } 
+         
+        stage('Archive ZAP Report') {
+            steps {
+                archiveArtifacts artifacts: '*.txt, *.json, *.html', fingerprint: true
+            }
+        }
+    }
+}
